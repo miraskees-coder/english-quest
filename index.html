@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENGLISH QUEST — 50 сұрақ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07060f; --panel:rgba(20,18,40,.72); --line:rgba(255,255,255,.09);
+  --txt:#f1efff; --mut:#9a96c2; --a:#ff3d81; --b:#7c4dff; --c:#00e5ff;
+  --ok:#2bff88; --bad:#ff3355; --gold:#ffd23f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100vh}
+#bgfx{position:fixed;inset:0;z-index:0}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(transparent 0 calc(100% - 1px),rgba(124,77,255,.12) 0) 0 0/100% 48px,
+             linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(124,77,255,.12) 0) 0 0/48px 100%;
+  mask:radial-gradient(ellipse at 50% 120%,#000 20%,transparent 70%);
+  transform:perspective(600px) rotateX(55deg) translateY(30%);transform-origin:bottom}
+#confetti{position:fixed;inset:0;z-index:50;pointer-events:none}
+.wrap{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
+.screen{display:none;animation:in .5s cubic-bezier(.2,.9,.3,1.2)}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);
+  box-shadow:0 0 0 1px rgba(124,77,255,.15),0 30px 80px -20px rgba(124,77,255,.35)}
+
+/* START */
+.hero{text-align:center;padding:48px 24px 36px}
+.badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.25em;color:var(--c);
+  border:1px solid rgba(0,229,255,.35);padding:6px 14px;border-radius:99px;margin-bottom:22px}
+.title{font-size:clamp(44px,10vw,92px);line-height:.95;
+  background:linear-gradient(100deg,var(--a),var(--b) 45%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 28px rgba(255,61,129,.35));animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 40px rgba(0,229,255,.45))}}
+.sub{color:var(--mut);margin:18px auto 30px;max-width:520px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 auto 22px;max-width:680px}
+.mode{cursor:pointer;text-align:left;padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--txt);font:inherit;transition:.25s;position:relative;overflow:hidden}
+.mode:hover{transform:translateY(-4px);border-color:var(--b);box-shadow:0 14px 40px -10px rgba(124,77,255,.6)}
+.mode .ic{font-size:28px}
+.mode b{display:block;font-family:"Russo One";font-size:19px;margin:8px 0 4px}
+.mode span{font-size:13px;color:var(--mut)}
+.opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--a);width:17px;height:17px}
+.best{margin-top:22px;color:var(--gold);font-size:14px;font-weight:700}
+
+/* GAME */
+.hud{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:14px;display:flex;gap:7px;align-items:center}
+.chip .v{font-family:"Russo One"}
+#lives .h{transition:.3s;display:inline-block}
+#lives .h.lost{filter:grayscale(1);opacity:.25;transform:scale(.7)}
+.combo{color:var(--gold)}
+.combo.hot{animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--c));transition:width .5s;box-shadow:0 0 18px var(--b)}
+.qcard{padding:28px 26px 24px;position:relative}
+.qnum{font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--c);margin-bottom:10px;display:flex;justify-content:space-between}
+.timer{position:absolute;left:0;top:0;height:3px;background:var(--a);border-radius:3px;box-shadow:0 0 12px var(--a)}
+.q{font-size:clamp(19px,3.4vw,25px);font-weight:800;line-height:1.4;margin-bottom:22px}
+.ans{display:grid;gap:10px}
+.an{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:15px 16px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--txt);font:inherit;font-size:16px;font-weight:600;
+  cursor:pointer;transition:transform .15s,border-color .2s,background .2s;animation:in .4s backwards}
+.an:hover:not(:disabled){border-color:var(--b);background:rgba(124,77,255,.12);transform:translateX(5px)}
+.an .k{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-family:"Russo One";font-size:14px;
+  background:rgba(255,255,255,.07)}
+.an:disabled{cursor:default}
+.an.ok{border-color:var(--ok);background:rgba(43,255,136,.13);box-shadow:0 0 24px -4px rgba(43,255,136,.5)}
+.an.ok .k{background:var(--ok);color:#012}
+.an.bad{border-color:var(--bad);background:rgba(255,51,85,.13);animation:shake .45s}
+.an.bad .k{background:var(--bad)}
+.an.dim{opacity:.4}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.fb{min-height:54px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.msg{font-family:"Russo One";font-size:20px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.btn{cursor:pointer;border:0;font:inherit;font-weight:800;padding:14px 24px;border-radius:14px;color:#fff;
+  background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 30px -8px var(--a);transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.btn.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line)}
+.hint{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+.float{position:fixed;z-index:60;font-family:"Russo One";font-size:26px;color:var(--gold);pointer-events:none;
+  text-shadow:0 0 18px rgba(255,210,63,.7);animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;animation:fl .5s forwards}
+@keyframes fl{from{opacity:.35}to{opacity:0}}
+
+/* RESULT */
+.res{text-align:center;padding:40px 24px}
+.rank{font-size:clamp(70px,16vw,130px);line-height:1;margin:6px 0 4px;
+  background:linear-gradient(180deg,var(--gold),#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,170,0,.45));animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:26px 0}
+.st{padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.st .v{font-family:"Russo One";font-size:28px}
+.st .l{font-size:12px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.review{margin-top:26px;text-align:left}
+.rv{padding:14px 16px;border-radius:14px;background:rgba(255,51,85,.06);border:1px solid rgba(255,51,85,.25);margin-bottom:10px;font-size:14px;line-height:1.5}
+.rv .n{color:var(--c);font-weight:800;font-size:12px}
+.rv .y{color:var(--bad)} .rv .c{color:var(--ok);font-weight:800}
+@media (max-width:520px){.qcard{padding:22px 16px}.an{font-size:15px;padding:13px}}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas><div class="grid"></div><canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="start" class="screen on">
+    <div class="panel hero">
+      <div class="badge">⚡ ENGLISH · TEST 101–150</div>
+      <h1 class="title">ENGLISH<br>QUEST</h1>
+      <p class="sub">50 сұрақ: shopping, food, idioms, question types. Комбо жина, XP ал, ең жоғары рангқа жет! 🏆</p>
+      <div class="modes">
+        <button class="mode" data-mode="classic"><div class="ic">📚</div><b>КЛАССИКА</b><span>Барлық 50 сұрақ, уақыт жоқ</span></button>
+        <button class="mode" data-mode="blitz"><div class="ic">⚡</div><b>БЛИЦ</b><span>20 сұрақ · 12 сек · x2 XP</span></button>
+        <button class="mode" data-mode="survival"><div class="ic">💀</div><b>ТІРІ ҚАЛУ</b><span>3 өмір · қатесіз жүр!</span></button>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="shuffleQ" checked> Сұрақтарды араластыру</label>
+        <label><input type="checkbox" id="shuffleA" checked> Жауаптарды араластыру</label>
+        <label><input type="checkbox" id="sound" checked> Дыбыс 🔊</label>
+      </div>
+      <div class="best" id="best"></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="chip">✨ <span class="v" id="xp">0</span> XP</div>
+      <div class="chip combo" id="comboChip">🔥 x<span class="v" id="combo">1</span></div>
+      <div class="chip" id="lives"></div>
+      <div class="chip">✅ <span class="v" id="okc">0</span></div>
+      <button class="chip" id="quit" style="cursor:pointer;color:var(--mut)">✕</button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="panel qcard">
+      <div class="timer" id="timer"></div>
+      <div class="qnum"><span id="qnum"></span><span id="qid"></span></div>
+      <div class="q" id="q"></div>
+      <div class="ans" id="ans"></div>
+      <div class="fb"><div class="msg" id="msg"></div><button class="btn" id="next" style="visibility:hidden">Келесі ➜</button></div>
+    </div>
+    <p class="hint">Пернетақта: 1–5 немесе A–E таңдау · Enter — келесі</p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <div class="panel res">
+      <div class="badge" id="rmode">НӘТИЖЕ</div>
+      <div class="rank disp" id="rank">S</div>
+      <div class="disp" id="rtitle" style="font-size:24px"></div>
+      <div class="stats">
+        <div class="st"><div class="v" id="rscore"></div><div class="l">Дұрыс</div></div>
+        <div class="st"><div class="v" id="rpct"></div><div class="l">Пайыз</div></div>
+        <div class="st"><div class="v" id="rxp"></div><div class="l">XP</div></div>
+        <div class="st"><div class="v" id="rcombo"></div><div class="l">Макс комбо</div></div>
+      </div>
+      <div class="acts">
+        <button class="btn" id="again">🔁 Қайта ойнау</button>
+        <button class="btn ghost" id="fix">🎯 Қателерді қайталау</button>
+        <button class="btn ghost" id="home">🏠 Мәзір</button>
+      </div>
+      <div class="review" id="review"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// [question, options, correct index(es)]
+const DATA = [
+[101,"A large cupboard for keeping clothes in. Which word is being defined?",["designer labels","shelf","shop assistant","wardrobe","checkout"],3],
+[102,"Balenciaga and Louis Vuitton are examples of this.",["designer labels","shelf","shop assistant","wardrobe","checkout"],0],
+[103,"This word means a single thing. Which word is being defined?",["designer labels","shelf","item","sweets","checkout"],2],
+[104,"This term means cheaper prices than normal.",["items","special offers","item","entrance","exit"],1],
+[105,"A line of people who are waiting for something:",["items","special offers","people","entrance","queue"],4],
+[106,"This term characterizes as ‘in one place’.",["atmosphere","refund","replace","under one roof","queue"],3],
+[107,"What word has a mistake?",["entrance","itim","queue","convenient","croissant"],1],
+[108,"What word has a mistake?",["exit","water","a cap of coffee","hot","bottle"],2],
+[109,"What word has a mistake?",["colour","melon","jewelry","suugar","sleeve"],3],
+[110,"When I got to the checkout, there was a long ___ of people waiting. Complete the sentence.",["items","special offers","people","entrance","queue"],4],
+[111,"A ___ is usually a mixture of uncooked ingredients. What word is missed?",["salad","suit","vinegar","home","brother"],0],
+[112,"We often put ___ on salad. What words are missed?",["shop assistant","grocery store","items","salad dressing","meat and seafood"],3],
+[113,"A person who does not eat meat:",["vegan","Christian","a vegetarian","an uncle","shop assistant"],2],
+[114,"Choose one variant that belongs to seafood:",["a son","bracelet","rice","prawns","pork"],3],
+[115,"Choose one variant that belongs to seafood:",["a son","bracelet","rice","mussels","muscles"],3],
+[116,"Which is the odd one out in each group?",["a son","carrot","a sandwich","mussels","onion"],0],
+[117,"Which is the odd one out in each group?",["a son","a daughter","a canteen","father","an aunt"],2],
+[118,"Which is the odd one out in each group?",["a pork","a veal","a beef","lamb","mussels"],4],
+[119,"Which is the odd one out in each group?",["barbecue","sauce pan","oven","cooker","roast"],4],
+[120,"I tried the porridge and it ____ a bit strange.",["tastes","spicy","looks","tasted","ate"],3],
+[121,"We use the word ____ to describe the taste of lemons.",["sour","sweet","taste","bitter","smooth"],0],
+[122,"The cooking instructions for a particular dish, e.g. lasagna.",["pies","ingridients","recipe","cook","pie"],2],
+[123,"Choose a word that describes a way of cooking food.",["boil","can","recipe","cup","a grill"],0],
+[124,"Choose a close question to ‘What do you do for a living?’",["I’m a hairdresser","What’s your job?","Where do you live?","What does that involve?","What are normal working hours for most office jobs in your country?"],1],
+[125,"What word means an action?",["a barbecue","queue","cafeteria","fly","cow"],3],
+[126,"Find an idiom to very expensive:",["a whale of a time","pick somebody up","cost an arm and a leg","burn a hole in a pocket","when pigs fly"],2],
+[127,"Find an idiom:",["have a shield","put on your thinking cap","growing up","put in one’s thinking cap","an arm and a salmon"],1],
+[128,"I’m sure he __________ for the exam.",["put on his thinking cap","put in his thinking cap","put in him thinking cap","put in one’s thinking cap","put on your thinking cap"],0],
+[129,"I think he __________ to impress everyone.",["have a card up one’s sleeve","has a card up his sleeve","has a card one’s sleeve","have a card him sleeve","has a card up him sleeve"],1],
+[130,"What does ‘p’ mean? Example: Here is your fifty p.",["petrol","peach","pan","pence","peppers"],3],
+[131,"What does “burn a hole in one’s pocket” mean?",["very expensive","average price","very eager to spend it","have a hidden or secret plan or strategy","none of them"],2],
+[132,"These simplest questions typically start with an auxiliary verb or a modal verb.",["tag questions","polite questions","choice questions","wh- questions","yes/ no questions"],4],
+[133,"They begin with question words such as how.",["tag questions","polite questions","choice questions","wh- questions","yes/ no questions"],3],
+[134,"These questions help you get specific answers and engage in more meaningful conversations.",["tag questions","polite questions","choice questions","wh- questions","yes/ no questions"],3],
+[135,"“Do you like coke?” What type of question is this?",["tag questions","yes/ no questions with do","choice questions","wh- questions","yes/ no questions with be"],1],
+[136,"“Is she ready?” What type of question is this?",["tag questions","yes/ no questions with do","choice questions","wh- questions","yes/ no questions with be"],4],
+[137,"Choose a common mistake for types of questions:",["Keep the questions concise and clear","Double negatives","With “does,” you don’t need to add “-s” to the ending of the main verb, as “does” already indicates third-person singular.","Ensure the question word is appropriate for the information you seek.","all variants are correct"],1],
+[138,"Choose a common mistake for types of questions:",["Use “or” to separate the choices.","Follow the question word with the auxiliary or modal verb and then the subject and main verb.","Use a positive tag after a negative statement and vice versa.","Naming options that don’t match grammatically.","None of them"],3],
+[139,"What sentence is incorrect?",["Could you pass me the sugar?","May I join you for lunch?","How do you make a cake?","Where did she went?","Do you make a cake?"],3],
+[140,"These questions start with would/ may…",["tag questions","polite requests","choice questions","wh- questions","yes/ no questions with do"],1],
+[141,"A large shop which sells most types of food and other goods needed in the home.",["a market","fast food restaurant","grocery store","supermarket","canteen"],3],
+[142,"A record of short pieces of information.",["to list","a shopping","to shop","supermarket","a list"],4],
+[143,"To give something to someone else in return for money.",["to list","a shopping","to shop","to buy","to sell"],4],
+[144,"A round vegetable including a white mass surrounded by green leaves.",["radish","cauliflower","cabbage","garlic","lettuce"],1],
+[145,"A small vegetable, usually red or white.",["radish","watermelon","zucchini","salmon","strawberry"],0],
+[146,"What sentence belongs to Past Simple?",["Martin has went shopping.","Jimmy went shopping today.","Sam went shopping yesterday.","Dean go shopping tomorrow.","Mickey flies away."],[1,2]],
+[147,"What sentence belongs to Past Simple?",["The McDonalds isn’t as cheap as the Burger King.","He bought 3 kilo aubergines for $3.","For the recipe he needs wine.","She eats meat.","She will eat this sandwich later."],1],
+[148,"An opposite word to buy:",["price","checkout","wages","sell","go"],3],
+[149,"An opposite word to processed meat:",["seafood","vegetable","fruit","red meat","meat"],3],
+[150,"This type of food is high in energy, salts:",["seafood","healthy food","fruit","red meat","unhealthy food"],4],
+].map(([id,q,o,c])=>({id,q,o,c:Array.isArray(c)?c:[c]}));
+
+const $=s=>document.querySelector(s);
+const MODES={
+  classic:{name:"КЛАССИКА",n:50,time:0,lives:0,mult:1},
+  blitz:{name:"БЛИЦ",n:20,time:12,lives:0,mult:2},
+  survival:{name:"ТІРІ ҚАЛУ",n:50,time:0,lives:3,mult:1.5},
+};
+let S={};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- SOUND ---------- */
+let AC;
+function beep(notes,type="sine",vol=.12){
+  if(!$("#sound").checked)return;
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  let t=AC.currentTime;
+  notes.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.7});
+}
+const sfx={
+  ok:c=>beep([[523*Math.pow(1.06,Math.min(c,12)),.12],[784*Math.pow(1.06,Math.min(c,12)),.2]],"triangle"),
+  bad:()=>beep([[220,.18],[150,.3]],"sawtooth",.08),
+  win:()=>beep([[523,.15],[659,.15],[784,.15],[1047,.4]],"triangle"),
+  tick:()=>beep([[1200,.04]],"square",.03),
+};
+
+/* ---------- FLOW ---------- */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+function start(mode,pool){
+  const M=MODES[mode];
+  let qs=pool||DATA;
+  if($("#shuffleQ").checked||mode==="blitz")qs=shuffle(qs);
+  qs=qs.slice(0,pool?qs.length:M.n);
+  S={mode,M,qs,i:0,ok:0,xp:0,combo:0,maxCombo:0,lives:M.lives,wrong:[],locked:false};
+  renderLives();upd();show("game");ask();
+}
+function renderLives(){
+  const L=$("#lives");
+  if(!S.M.lives){L.style.display="none";return}
+  L.style.display="";L.innerHTML=Array.from({length:S.M.lives},(_,k)=>`<span class="h ${k>=S.lives?"lost":""}">❤️</span>`).join("");
+}
+function upd(){
+  $("#xp").textContent=S.xp;$("#combo").textContent=mult();$("#okc").textContent=S.ok;
+  $("#prog").style.width=(S.i/S.qs.length*100)+"%";
+}
+const mult=()=>1+Math.floor(S.combo/3);
+function ask(){
+  const Q=S.qs[S.i];S.locked=false;
+  $("#qnum").textContent=`СҰРАҚ ${S.i+1} / ${S.qs.length}`;
+  $("#qid").textContent=`#${Q.id}`;
+  $("#q").textContent=Q.q;
+  $("#msg").textContent="";$("#msg").className="msg";
+  $("#next").style.visibility="hidden";
+  let order=Q.o.map((t,k)=>({t,k}));
+  if($("#shuffleA").checked)order=shuffle(order);
+  $("#ans").innerHTML=order.map((x,n)=>`<button class="an" data-k="${x.k}" style="animation-delay:${n*60}ms"><span class="k">${"ABCDE"[n]}</span><span>${x.t}</span></button>`).join("");
+  document.querySelectorAll(".an").forEach(b=>b.onclick=()=>pick(b));
+  startTimer();
+}
+function startTimer(){
+  clearInterval(S.tm);const T=$("#timer");
+  if(!S.M.time){T.style.width=0;return}
+  const end=Date.now()+S.M.time*1000;let lastSec=99;
+  S.tm=setInterval(()=>{
+    const left=end-Date.now();T.style.width=Math.max(0,left/(S.M.time*1000)*100)+"%";
+    T.style.background=left<4000?"var(--bad)":"var(--a)";
+    const sec=Math.ceil(left/1000);if(sec<=3&&sec!==lastSec&&sec>0){sfx.tick();lastSec=sec}
+    if(left<=0){clearInterval(S.tm);pick(null)}
+  },50);
+}
+function pick(btn){
+  if(S.locked)return;S.locked=true;clearInterval(S.tm);
+  const Q=S.qs[S.i],btns=[...document.querySelectorAll(".an")];
+  const k=btn?+btn.dataset.k:-1,good=Q.c.includes(k);
+  btns.forEach(b=>{b.disabled=true;const bk=+b.dataset.k;
+    if(Q.c.includes(bk))b.classList.add("ok");else if(b!==btn)b.classList.add("dim")});
+  if(good){
+    S.ok++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
+    const gain=Math.round(100*mult()*S.M.mult);S.xp+=gain;
+    sfx.ok(S.combo);floatTxt(`+${gain}`,btn);flash("rgba(43,255,136,.5)");
+    const praise=["ДҰРЫС! ✔","КЕРЕМЕТ! 🔥","СУПЕР! ⚡","ТАМАША! 💎","ЛЕГЕНДА! 👑"];
+    $("#msg").textContent=praise[Math.min(Math.floor(S.combo/2),praise.length-1)];$("#msg").className="msg ok";
+    if(S.combo%3===0){const c=$("#comboChip");c.classList.remove("hot");void c.offsetWidth;c.classList.add("hot");burst(40)}
+  }else{
+    if(btn)btn.classList.add("bad");
+    S.combo=0;S.wrong.push({Q,k});sfx.bad();flash("rgba(255,51,85,.5)");
+    document.querySelector(".qcard").animate([{transform:"translateX(0)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"translateX(0)"}],{duration:300});
+    $("#msg").textContent=btn?"ҚАТЕ ✖":"УАҚЫТ БІТТІ ⏰";$("#msg").className="msg bad";
+    if(S.M.lives){S.lives--;renderLives()}
+  }
+  upd();
+  if(S.M.lives&&S.lives<=0){$("#next").textContent="Нәтиже ➜";}
+  else $("#next").textContent=S.i+1<S.qs.length?"Келесі ➜":"Нәтиже ➜";
+  $("#next").style.visibility="visible";
+  if(good&&S.mode==="blitz")setTimeout(()=>{if(S.locked&&$("#game").classList.contains("on"))next()},650);
+}
+function next(){
+  if(!S.locked)return;
+  if((S.M.lives&&S.lives<=0)||S.i+1>=S.qs.length)return finish();
+  S.i++;upd();ask();
+}
+function finish(){
+  clearInterval(S.tm);
+  const answered=S.i+1,total=S.qs.length,pct=Math.round(S.ok/total*100);
+  const ranks=[[95,"S","АҒЫЛШЫН ЛЕГЕНДАСЫ 👑"],[85,"A","ӨТЕ ЖАҚСЫ! 🔥"],[70,"B","ЖАҚСЫ НӘТИЖЕ 💪"],[50,"C","ЖАМАН ЕМЕС 🙂"],[0,"D","ТАҒЫ ЖАТТЫҒУ КЕРЕК 📖"]];
+  const [,r,t]=ranks.find(x=>pct>=x[0]);
+  $("#rank").textContent=r;$("#rtitle").textContent=t;
+  $("#rmode").textContent=S.M.name+(S.M.lives&&S.lives<=0?` · ${answered}-сұрақта құладың 💀`:"");
+  $("#rscore").textContent=`${S.ok}/${total}`;$("#rpct").textContent=pct+"%";
+  $("#rxp").textContent=S.xp;$("#rcombo").textContent="x"+S.maxCombo;
+  $("#fix").style.display=S.wrong.length?"":"none";
+  $("#review").innerHTML=S.wrong.length?`<h3 class="disp" style="margin-bottom:12px">❌ Қателер (${S.wrong.length})</h3>`+
+    S.wrong.map(({Q,k})=>`<div class="rv"><div class="n">#${Q.id}</div>${esc(Q.q)}<br>
+      ${k>=0?`<span class="y">Сен: ${esc(Q.o[k])}</span><br>`:`<span class="y">Уақыт бітті</span><br>`}
+      <span class="c">✔ ${Q.c.map(c=>esc(Q.o[c])).join(" / ")}</span></div>`).join(""):"";
+  const key="eq_best_"+S.mode,best=+localStorage.getItem(key)||0;
+  if(S.xp>best)localStorage.setItem(key,S.xp);
+  show("result");sfx.win();
+  if(pct>=70){burst(180);setTimeout(()=>burst(120),500)}
+  showBest();
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function showBest(){
+  const b=Object.keys(MODES).map(m=>[m,+localStorage.getItem("eq_best_"+m)||0]).filter(x=>x[1]);
+  $("#best").textContent=b.length?"🏆 Рекорд: "+b.map(([m,v])=>`${MODES[m].name} ${v} XP`).join(" · "):"";
+}
+
+/* ---------- FX ---------- */
+function floatTxt(t,el){
+  const r=(el||$("#q")).getBoundingClientRect(),d=document.createElement("div");
+  d.className="float";d.textContent=t;d.style.left=(r.right-90)+"px";d.style.top=(r.top)+"px";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+function flash(c){const d=document.createElement("div");d.className="flash";d.style.background=`radial-gradient(circle,${c},transparent 70%)`;document.body.appendChild(d);setTimeout(()=>d.remove(),500)}
+
+const cf=$("#confetti"),cx=cf.getContext("2d");let parts=[];
+function burst(n){
+  const cols=["#ff3d81","#7c4dff","#00e5ff","#ffd23f","#2bff88"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,
+    s:Math.random()*8+4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%5],life:1});
+}
+const bg=$("#bgfx"),bx=bg.getContext("2d");
+const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),z:Math.random()*.8+.2}));
+function resize(){cf.width=bg.width=innerWidth;cf.height=bg.height=innerHeight}
+addEventListener("resize",resize);resize();
+let t0=0;
+function loop(t){
+  const dt=Math.min(32,t-t0)/16;t0=t;
+  // background
+  bx.clearRect(0,0,bg.width,bg.height);
+  const g=bx.createRadialGradient(bg.width*.2,bg.height*.1,0,bg.width*.2,bg.height*.1,bg.width*.7);
+  g.addColorStop(0,"rgba(124,77,255,.22)");g.addColorStop(1,"transparent");bx.fillStyle=g;bx.fillRect(0,0,bg.width,bg.height);
+  const g2=bx.createRadialGradient(bg.width*.9,bg.height*.8,0,bg.width*.9,bg.height*.8,bg.width*.6);
+  g2.addColorStop(0,"rgba(255,61,129,.16)");g2.addColorStop(1,"transparent");bx.fillStyle=g2;bx.fillRect(0,0,bg.width,bg.height);
+  const speed=S.combo?1+mult()*.8:1;
+  stars.forEach(s=>{s.y+=.0006*s.z*speed*dt;if(s.y>1)s.y=0;
+    bx.fillStyle=`rgba(200,220,255,${s.z*.8})`;bx.fillRect(s.x*bg.width,s.y*bg.height,s.z*2.2,s.z*2.2*speed)});
+  // confetti
+  cx.clearRect(0,0,cf.width,cf.height);
+  parts=parts.filter(p=>p.life>0&&p.y<cf.height+40);
+  parts.forEach(p=>{p.vy+=.35*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.life-=.006*dt;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- EVENTS ---------- */
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>start(b.dataset.mode));
+$("#next").onclick=next;
+$("#again").onclick=()=>start(S.mode);
+$("#fix").onclick=()=>start(S.mode==="blitz"?"classic":S.mode,S.wrong.map(w=>w.Q));
+$("#home").onclick=()=>{showBest();show("start")};
+$("#quit").onclick=()=>{clearInterval(S.tm);showBest();show("start")};
+addEventListener("keydown",e=>{
+  if(!$("#game").classList.contains("on"))return;
+  const m="12345".indexOf(e.key)>=0?"12345".indexOf(e.key):"abcde".indexOf(e.key.toLowerCase());
+  if(m>=0&&e.key.length===1){const b=document.querySelectorAll(".an")[m];if(b&&!S.locked)pick(b)}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}
+});
+showBest();
+</script>
+</body>
+</html>
