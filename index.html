@@ -131,6 +131,7 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
         <label><input type="checkbox" id="shuffleQ" checked> Сұрақтарды араластыру</label>
         <label><input type="checkbox" id="shuffleA" checked> Жауаптарды араластыру</label>
         <label><input type="checkbox" id="sound" checked> Дыбыс 🔊</label>
+        <label><input type="checkbox" id="music" checked> Эпик музыка 🎵</label>
       </div>
       <div class="best" id="best"></div>
     </div>
@@ -143,6 +144,7 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
       <div class="chip combo" id="comboChip">🔥 x<span class="v" id="combo">1</span></div>
       <div class="chip" id="lives"></div>
       <div class="chip">✅ <span class="v" id="okc">0</span></div>
+      <button class="chip" id="musBtn" style="cursor:pointer">🎵</button>
       <button class="chip" id="quit" style="cursor:pointer;color:var(--mut)">✕</button>
     </div>
     <div class="bar"><i id="prog"></i></div>
@@ -258,6 +260,64 @@ const sfx={
   tick:()=>beep([[1200,.04]],"square",.03),
 };
 
+/* ---------- EPIC MUSIC (procedural synthwave) ---------- */
+const MUS={level:0,step:0,next:0,timer:null,master:null,noise:null};
+const BPM=132,STEP=60/BPM/4;
+const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]; // Am F C G
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function musSetup(){
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(MUS.master)return;
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;
+  MUS.master=AC.createGain();MUS.master.gain.value=0;MUS.master.connect(comp).connect(AC.destination);
+  const len=AC.sampleRate,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;MUS.noise=buf;
+}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);
+  env(g,t,.002,.9,.32);o.connect(g).connect(MUS.master);o.start(t);o.stop(t+.4)}
+function noiseHit(t,hp,vol,dec){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=MUS.noise;
+  f.type="highpass";f.frequency.value=hp;env(g,t,.001,vol,dec);s.connect(f).connect(g).connect(MUS.master);s.start(t,Math.random()*.5);s.stop(t+dec+.05)}
+function snare(t){noiseHit(t,1400,.35,.18);const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=190;env(g,t,.001,.25,.1);o.connect(g).connect(MUS.master);o.start(t);o.stop(t+.15)}
+function synth(t,midi,type,vol,dur,cut,detune=0){
+  const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type=type;o.frequency.value=mf(midi);o.detune.value=detune;
+  f.type="lowpass";f.frequency.setValueAtTime(cut,t);f.frequency.exponentialRampToValueAtTime(Math.max(200,cut*.3),t+dur);
+  env(g,t,Math.min(.01,dur/4),vol,dur);o.connect(f).connect(g).connect(MUS.master);o.start(t);o.stop(t+dur+.05)}
+function pad(t,chord,dur){chord.forEach(n=>[-9,9].forEach(dt=>{
+  const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type="sawtooth";o.frequency.value=mf(n);o.detune.value=dt;
+  f.type="lowpass";f.frequency.value=MUS.level>=2?1800:900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+.4);
+  g.gain.setValueAtTime(.035,t+dur-.3);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(f).connect(g).connect(MUS.master);o.start(t);o.stop(t+dur+.05)}))}
+function schedStep(s,t){
+  const L=MUS.level,bar=Math.floor(s/16)%4,i=s%16,ch=PROG[bar];
+  if(i===0)pad(t,ch,STEP*16);
+  if(L===0){ if(i%4===0)synth(t,ch[(i/4)%3]+12,"triangle",.05,.5,2500); if(i===0)kick(t); return }
+  if(i%4===0)kick(t);
+  if(i===4||i===12)snare(t);
+  if(i%2===0)synth(t,ch[0]-24,"sawtooth",.16,STEP*1.8,L>=3?1400:700);
+  if(L>=2){const arp=[0,1,2,1];synth(t,ch[arp[i%4]]+(L>=3&&i>=8?24:12),"square",.045,STEP*.9,3200)}
+  if(L>=3){noiseHit(t,8000,i%4===2?.13:.06,i%4===2?.12:.035); if(i===14)snare(t)}
+  else if(i%4===2)noiseHit(t,8000,.08,.04);
+}
+function musTick(){while(MUS.next<AC.currentTime+.12){schedStep(MUS.step,MUS.next);MUS.step++;MUS.next+=STEP}}
+function musStart(){
+  if(!$("#music").checked)return;
+  musSetup();if(AC.state==="suspended")AC.resume();
+  if(MUS.timer)return;
+  MUS.step=0;MUS.next=AC.currentTime+.05;MUS.timer=setInterval(musTick,25);
+  MUS.master.gain.cancelScheduledValues(AC.currentTime);MUS.master.gain.linearRampToValueAtTime(.55,AC.currentTime+1);
+  $("#musBtn").style.opacity=1;
+}
+function musStop(){
+  if(!MUS.timer)return;clearInterval(MUS.timer);MUS.timer=null;
+  MUS.master.gain.cancelScheduledValues(AC.currentTime);MUS.master.gain.setTargetAtTime(0,AC.currentTime,.1);
+  $("#musBtn").style.opacity=.35;
+}
+function musLevel(l){MUS.level=l}
+function musFromCombo(){musLevel(!S.combo?1:S.combo<3?1:S.combo<6?2:3)}
+$("#music").onchange=()=>$("#music").checked?musStart():musStop();
+$("#musBtn").onclick=()=>{$("#music").checked=!$("#music").checked;$("#music").onchange()};
+addEventListener("pointerdown",()=>musStart(),{once:true});
+
 /* ---------- FLOW ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
 function start(mode,pool){
@@ -266,7 +326,7 @@ function start(mode,pool){
   if($("#shuffleQ").checked||mode==="blitz")qs=shuffle(qs);
   qs=qs.slice(0,pool?qs.length:M.n);
   S={mode,M,qs,i:0,ok:0,xp:0,combo:0,maxCombo:0,lives:M.lives,wrong:[],locked:false};
-  renderLives();upd();show("game");ask();
+  renderLives();upd();show("game");musStart();musLevel(1);ask();
 }
 function renderLives(){
   const L=$("#lives");
@@ -322,7 +382,7 @@ function pick(btn){
     $("#msg").textContent=btn?"ҚАТЕ ✖":"УАҚЫТ БІТТІ ⏰";$("#msg").className="msg bad";
     if(S.M.lives){S.lives--;renderLives()}
   }
-  upd();
+  upd();musFromCombo();
   if(S.M.lives&&S.lives<=0){$("#next").textContent="Нәтиже ➜";}
   else $("#next").textContent=S.i+1<S.qs.length?"Келесі ➜":"Нәтиже ➜";
   $("#next").style.visibility="visible";
@@ -349,7 +409,7 @@ function finish(){
       <span class="c">✔ ${Q.c.map(c=>esc(Q.o[c])).join(" / ")}</span></div>`).join(""):"";
   const key="eq_best_"+S.mode,best=+localStorage.getItem(key)||0;
   if(S.xp>best)localStorage.setItem(key,S.xp);
-  show("result");sfx.win();
+  show("result");sfx.win();musLevel(pct>=70?2:0);
   if(pct>=70){burst(180);setTimeout(()=>burst(120),500)}
   showBest();
 }
@@ -403,8 +463,8 @@ document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>start(b.dataset.mode
 $("#next").onclick=next;
 $("#again").onclick=()=>start(S.mode);
 $("#fix").onclick=()=>start(S.mode==="blitz"?"classic":S.mode,S.wrong.map(w=>w.Q));
-$("#home").onclick=()=>{showBest();show("start")};
-$("#quit").onclick=()=>{clearInterval(S.tm);showBest();show("start")};
+$("#home").onclick=()=>{showBest();musLevel(0);show("start")};
+$("#quit").onclick=()=>{clearInterval(S.tm);showBest();musLevel(0);show("start")};
 addEventListener("keydown",e=>{
   if(!$("#game").classList.contains("on"))return;
   const m="12345".indexOf(e.key)>=0?"12345".indexOf(e.key):"abcde".indexOf(e.key.toLowerCase());
