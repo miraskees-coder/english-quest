@@ -13,7 +13,7 @@
   --ok:#2bff88; --bad:#ff3355; --gold:#ffd23f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+
 body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100vh}
 #bgfx{position:fixed;inset:0;z-index:0}
 .grid{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -125,7 +125,7 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
   .np.mini .hd{flex-direction:row;align-items:center}
   .np.mini .cr{grid-column:1;grid-row:2}
 }
-@media (max-width:520px){.qcard{padding:22px 16px}.an{font-size:15px;padding:13px}}
+@media (max-width:520px){.qcard{padding:18px 14px}.an{font-size:15px;padding:11px 12px}.wrap{padding-top:14px}.hud{gap:6px;flex-wrap:nowrap}.chip{padding:7px 9px;font-size:12px;gap:4px}.q{margin-bottom:16px}.ans{gap:8px}}
 </style>
 </head>
 <body>
@@ -310,7 +310,7 @@ $("#npToggle").onclick=e=>{e.stopPropagation();const m=$("#np").classList.toggle
 addEventListener("pointerdown",e=>{if(!e.target.closest("#np,#music,#musBtn"))musStart()},{once:true});
 
 /* ---------- keep content clear of the player ---------- */
-function padForPlayer(){document.body.style.paddingBottom=($("#np").offsetHeight+16)+"px"}
+function padForPlayer(){document.querySelector(".wrap").style.paddingBottom=($("#np").offsetHeight+24)+"px"}
 new ResizeObserver(padForPlayer).observe($("#np"));addEventListener("resize",padForPlayer);padForPlayer();
 function keepAbovePlayer(el){
   const npTop=$("#np").getBoundingClientRect().top,b=el.getBoundingClientRect().bottom+10;
