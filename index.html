@@ -13,7 +13,7 @@
   --ok:#2bff88; --bad:#ff3355; --gold:#ffd23f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-
+html,body{height:100%}
 body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100vh}
 #bgfx{position:fixed;inset:0;z-index:0}
 .grid{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -115,17 +115,8 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
 .np iframe,.np #ytp{border-radius:10px;display:block;width:200px;height:200px}
 .np .cr{margin-top:8px;line-height:1.45;color:var(--txt)} .np .cr b{color:var(--gold)} .np .cr small{color:var(--mut)}
 .np.mini .vid{height:0;overflow:hidden}
-@media (max-width:700px){
-  .np{left:0;right:0;bottom:0;width:auto;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto 1fr;column-gap:12px}
-  .np .vid{grid-column:1;grid-row:1/3}
-  .np .hd{grid-column:2;grid-row:1;flex-direction:column;align-items:flex-start;gap:6px}
-  .np .cr{grid-column:2;grid-row:2;margin-top:0;font-size:12px}
-  .np.mini{grid-template-columns:1fr}
-  .np.mini .hd{flex-direction:row;align-items:center}
-  .np.mini .cr{grid-column:1;grid-row:2}
-}
-@media (max-width:520px){.qcard{padding:18px 14px}.an{font-size:15px;padding:11px 12px}.wrap{padding-top:14px}.hud{gap:6px;flex-wrap:nowrap}.chip{padding:7px 9px;font-size:12px;gap:4px}.q{margin-bottom:16px}.ans{gap:8px}}
+@media (max-width:520px){.np{transform:scale(.85);transform-origin:bottom left}}
+@media (max-width:520px){.qcard{padding:22px 16px}.an{font-size:15px;padding:13px}}
 </style>
 </head>
 <body>
@@ -309,14 +300,6 @@ $("#musBtn").onclick=()=>{$("#music").checked=!$("#music").checked;$("#music").o
 $("#npToggle").onclick=e=>{e.stopPropagation();const m=$("#np").classList.toggle("mini");if(MUS.ready){if(m)MUS.player.pauseVideo();else if(MUS.want)MUS.player.playVideo()}};
 addEventListener("pointerdown",e=>{if(!e.target.closest("#np,#music,#musBtn"))musStart()},{once:true});
 
-/* ---------- keep content clear of the player ---------- */
-function padForPlayer(){document.querySelector(".wrap").style.paddingBottom=($("#np").offsetHeight+24)+"px"}
-new ResizeObserver(padForPlayer).observe($("#np"));addEventListener("resize",padForPlayer);padForPlayer();
-function keepAbovePlayer(el){
-  const npTop=$("#np").getBoundingClientRect().top,b=el.getBoundingClientRect().bottom+10;
-  if(b>npTop)scrollBy({top:b-npTop,behavior:"smooth"});
-}
-
 /* ---------- FLOW ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
 function start(mode,pool){
@@ -337,7 +320,7 @@ function upd(){
   $("#prog").style.width=(S.i/S.qs.length*100)+"%";
 }
 const mult=()=>1+Math.floor(S.combo/3);
-function ask(){setTimeout(()=>{const c=document.querySelector(".qcard").getBoundingClientRect();if(c.top<0||c.top>innerHeight*.4)scrollBy({top:c.top-12,behavior:"smooth"})},30);
+function ask(){
   const Q=S.qs[S.i];S.locked=false;
   $("#qnum").textContent=`СҰРАҚ ${S.i+1} / ${S.qs.length}`;
   $("#qid").textContent=`#${Q.id}`;
@@ -384,7 +367,7 @@ function pick(btn){
   upd();musFromCombo();
   if(S.M.lives&&S.lives<=0){$("#next").textContent="Нәтиже ➜";}
   else $("#next").textContent=S.i+1<S.qs.length?"Келесі ➜":"Нәтиже ➜";
-  $("#next").style.visibility="visible";keepAbovePlayer($("#next"));
+  $("#next").style.visibility="visible";
   if(good&&S.mode==="blitz")setTimeout(()=>{if(S.locked&&$("#game").classList.contains("on"))next()},650);
 }
 function next(){
