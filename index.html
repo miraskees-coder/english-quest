@@ -109,13 +109,24 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
 .rv{padding:14px 16px;border-radius:14px;background:rgba(255,51,85,.06);border:1px solid rgba(255,51,85,.25);margin-bottom:10px;font-size:14px;line-height:1.5}
 .rv .n{color:var(--c);font-weight:800;font-size:12px}
 .rv .y{color:var(--bad)} .rv .c{color:var(--ok);font-weight:800}
-.np{position:fixed;left:14px;bottom:14px;z-index:30;width:320px;padding:12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 40px -10px rgba(124,77,255,.6);font-size:12px}
-.np .hd{font-weight:800;color:var(--c);letter-spacing:.12em;margin-bottom:8px}
-.np iframe{display:block;border:0;border-radius:12px}
-.np .cr{margin-top:8px;line-height:1.45} .np .cr b{color:var(--gold)} .np .cr small{color:var(--mut)} .np a{color:var(--mut)}
-.np a.yt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:10px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;font-size:13px;background:linear-gradient(100deg,#ff0033,#ff3d81);box-shadow:0 8px 24px -8px #ff0033;transition:.2s}
-.np a.yt:hover{transform:translateY(-2px);filter:brightness(1.15)}
-@media (max-width:520px){.np{transform:scale(.8);transform-origin:bottom left}}
+.np{position:fixed;z-index:30;padding:10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 40px -10px rgba(124,77,255,.6);font-size:11px;transition:left .3s,top .3s,right .3s,bottom .3s;touch-action:none}
+.np.c-bl{left:10px;bottom:10px}.np.c-br{right:10px;bottom:10px}.np.c-tl{left:10px;top:10px}.np.c-tr{right:10px;top:10px}
+.np.drag{transition:none}
+.np .hd{display:flex;align-items:center;gap:6px;margin-bottom:6px;cursor:grab;user-select:none}
+.np .hd .grip{color:var(--mut);font-size:14px}
+.np .hd .ti{flex:1;min-width:0;font-weight:800;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .hd .ti b{color:var(--gold)}
+.np .hd button{flex:none;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px}
+.np #ytp{display:block;width:300px;height:200px;border-radius:10px}
+.np .cr{margin-top:6px;color:var(--mut);line-height:1.35}.np .cr a{color:var(--mut)}
+.np.small #ytp{width:200px;height:200px}
+.np.small .cr{max-width:200px}
+.np.hidden{padding:0;border-radius:50%;width:54px;height:54px}
+.np.hidden>*:not(.bub){position:absolute;left:-9999px;top:0}
+.np .bub{display:none}
+.np.hidden .bub{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;font-size:24px;color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 0 24px -4px var(--b)}
+body.np-pad .wrap{padding-bottom:300px}
 @media (max-width:520px){.qcard{padding:22px 16px}.an{font-size:15px;padding:13px}}
 </style>
 </head>
@@ -185,11 +196,16 @@ h1,.disp{font-family:"Russo One",sans-serif;letter-spacing:.02em}
   </section>
 </div>
 
-<div class="np" id="np">
-  <div class="hd">🎵 МУЗЫКА</div>
-  <iframe src="https://open.spotify.com/embed/album/3Cuy30USKxPrrgWzSzuJgH?utm_source=generator&theme=0" width="100%" height="152" title="Spotify: Қайрат Нұртас — Мейлі" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-  <div class="cr">Қайрат Нұртас — <b>«Мейлі»</b><br><small>© Kairat Nurtas · <a href="https://open.spotify.com/artist/0C6MmuSHJwY8cQILjaB0H6" target="_blank">Spotify</a> арқылы ойнатылады</small></div>
-  <a class="yt" href="https://www.youtube.com/watch?v=Q91DwQxiqo8" target="_blank" rel="noopener">▶ YouTube-та толық тыңдау</a>
+<div class="np c-br" id="np">
+  <div class="hd" id="npHd">
+    <span class="grip">⠿</span>
+    <span class="ti">🎵 Қайрат Нұртас — <b>«Мейлі»</b></span>
+    <button id="npSize" title="Үлкейту / Кішірейту">⤡</button>
+    <button id="npHide" title="Жасыру (музыка кідіртіледі)">✕</button>
+  </div>
+  <div id="ytp"></div>
+  <div class="cr">© Kairat Nurtas · <a href="https://www.youtube.com/@KAIRATNURTASPRODUCTION" target="_blank" rel="noopener">KAIRAT NURTAS PRODUCTION</a> · YouTube</div>
+  <button class="bub" id="npBub" title="Музыканы ашу">🎵</button>
 </div>
 <script>
 // [question, options, correct index(es)]
@@ -271,8 +287,50 @@ const sfx={
   tick:()=>beep([[1200,.04]],"square",.03),
 };
 
-/* ---------- MUSIC: official Spotify embed (Қайрат Нұртас — Мейлі), not re-hosted ---------- */
-function musStart(){} function musStop(){} function musLevel(){} function musFromCombo(){}
+/* ---------- MUSIC: official YouTube embed (Қайрат Нұртас — Мейлі), not re-hosted.
+   YouTube policy: player stays visible and ≥200×200 while playing; hiding it pauses playback. ---------- */
+const YT_IDS=["Q91DwQxiqo8","Ts-fEFaypcw"];
+const NP=$("#np"),MUS={player:null,ready:false,want:false,idx:0};
+const npSave=()=>localStorage.setItem("eq_np",JSON.stringify({c:[...NP.classList].find(c=>c.startsWith("c-")),s:NP.classList.contains("small")}));
+(function(){
+  let st={};try{st=JSON.parse(localStorage.getItem("eq_np"))||{}}catch(e){}
+  if(st.c){NP.classList.remove("c-br");NP.classList.add(st.c)}
+  if(st.s??innerWidth<700)NP.classList.add("small");
+  document.body.classList.add("np-pad");
+  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+})();
+window.onYouTubeIframeAPIReady=()=>{
+  MUS.player=new YT.Player("ytp",{width:300,height:200,videoId:YT_IDS[0],
+    playerVars:{loop:1,playlist:YT_IDS[0],playsinline:1,rel:0},
+    events:{
+      onReady:e=>{MUS.ready=true;e.target.setVolume(50);if(MUS.want&&!NP.classList.contains("hidden"))e.target.playVideo()},
+      onStateChange:e=>{if(e.data===0)e.target.playVideo()},
+      onError:()=>{if(MUS.idx+1<YT_IDS.length){MUS.idx++;MUS.player.loadVideoById(YT_IDS[MUS.idx])}}
+    }});
+};
+function musStart(){MUS.want=true;if(MUS.ready&&!NP.classList.contains("hidden")&&MUS.player.getPlayerState()!==1)MUS.player.playVideo()}
+function musStop(){MUS.want=false;if(MUS.ready)MUS.player.pauseVideo()}
+function musLevel(){} function musFromCombo(){}
+$("#npSize").onclick=e=>{e.stopPropagation();NP.classList.toggle("small");npSave()};
+$("#npHide").onclick=e=>{e.stopPropagation();if(MUS.ready)MUS.player.pauseVideo();NP.classList.add("hidden");document.body.classList.remove("np-pad")};
+$("#npBub").onclick=e=>{e.stopPropagation();if(e.currentTarget.dataset.dragged){delete e.currentTarget.dataset.dragged;return}NP.classList.remove("hidden");document.body.classList.add("np-pad");MUS.want=true;if(MUS.ready)MUS.player.playVideo()};
+// drag header (or bubble) → snap to nearest corner
+function dragFrom(el){
+  el.addEventListener("pointerdown",e=>{
+    if(e.target.closest("#npSize,#npHide"))return;
+    const r=NP.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=false;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;moved=true;NP.classList.add("drag");
+      NP.style.left=(ev.clientX-ox)+"px";NP.style.top=(ev.clientY-oy)+"px";NP.style.right=NP.style.bottom="auto"};
+    const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);
+      if(!moved)return;
+      NP.classList.remove("drag","c-bl","c-br","c-tl","c-tr");NP.style.left=NP.style.top=NP.style.right=NP.style.bottom="";
+      NP.classList.add("c-"+(ev.clientY<innerHeight/2?"t":"b")+(ev.clientX<innerWidth/2?"l":"r"));npSave();
+      if(el.id==="npBub")el.dataset.dragged=1};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);
+  });
+}
+dragFrom($("#npHd"));dragFrom($("#npBub"));
+addEventListener("pointerdown",e=>{if(!e.target.closest("#np"))musStart()},{once:true});
 
 /* ---------- FLOW ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
